@@ -35,7 +35,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 group = 'com.psgill'
-version = '1.0.0'
+version = '1.1.0'
 
 // Launches RuneLite with this plugin already loaded, for local development.
 // Same shape as the sibling plugins: a real task, so the JVM flags apply the

@@ -138,7 +138,7 @@ class PuppyOverlay extends Overlay
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-		boolean paused = tracker.isGrowthPaused(now);
+		boolean paused = tracker.isGrowthPaused();
 		boolean grown = tracker.isFullyGrown();
 
 		if (minimised)
@@ -149,7 +149,7 @@ class PuppyOverlay extends Overlay
 		int rows = grown ? 0 : 2;
 		int height = PAD + TITLE_H + (grown ? 0 : BAR_GAP + BAR_H) + rows * ROW_H + PAD;
 
-		Color accent = grown ? OK : paused ? STOPPED : tracker.isHungry(now) ? WARN : OK;
+		Color accent = grown ? OK : paused ? STOPPED : tracker.isHungry() ? WARN : OK;
 
 		g.setColor(BACKGROUND);
 		g.fill(new RoundRectangle2D.Float(0, 0, WIDTH, height, CORNER, CORNER));
@@ -174,17 +174,28 @@ class PuppyOverlay extends Overlay
 			g.setColor(BAR_TRACK);
 			g.fillRect(left, y, right - left, BAR_H);
 			g.setColor(paused ? STOPPED : OK);
-			g.fillRect(left, y, (int) ((right - left) * tracker.growthFraction()), BAR_H);
+			g.fillRect(left, y, (int) ((right - left) * tracker.growthFraction(now)), BAR_H);
 			y += BAR_H;
 
 			y += ROW_H;
-			row(g, "Grows in", PuppyFormat.duration(tracker.untilGrownMillis()), VALUE, left, right, y);
+			// Without a reading there is no honest number to print: three
+			// hours would be a guess dressed up as a countdown.
+			row(g, "Grows in",
+				tracker.hasReading() ? PuppyFormat.duration(tracker.untilGrownMillis(now)) : "-",
+				VALUE, left, right, y);
 
 			y += ROW_H;
 			Long untilPause = tracker.untilPauseMillis(now);
 			if (paused)
 			{
 				row(g, "Feed", "stopped growing", STOPPED, left, right, y);
+			}
+			else if (untilPause == null)
+			{
+				// Nothing read yet — before the first tick after login, or
+				// with no pet out. Saying so is better than drawing a
+				// countdown that would have to be invented.
+				row(g, "Feed", "-", VALUE, left, right, y);
 			}
 			else
 			{
@@ -209,7 +220,7 @@ class PuppyOverlay extends Overlay
 		int right = MINIMISED_WIDTH - PAD;
 		int y = PAD + TITLE_H - 5;
 
-		Color accent = grown ? OK : paused ? STOPPED : tracker.isHungry(now) ? WARN : OK;
+		Color accent = grown ? OK : paused ? STOPPED : tracker.isHungry() ? WARN : OK;
 
 		g.setColor(BACKGROUND);
 		g.fill(new RoundRectangle2D.Float(0, 0, MINIMISED_WIDTH, height, CORNER, CORNER));
@@ -220,7 +231,7 @@ class PuppyOverlay extends Overlay
 
 		g.setFont(VALUE_FONT);
 		g.setColor(grown ? OK : paused ? STOPPED : VALUE);
-		g.drawString(grown ? "Grown" : PuppyFormat.duration(tracker.untilGrownMillis()), left, y);
+		g.drawString(grown ? "Grown" : PuppyFormat.duration(tracker.untilGrownMillis(now)), left, y);
 
 		drawButton(g, right, y, "+");
 

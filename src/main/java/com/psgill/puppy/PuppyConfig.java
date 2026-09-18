@@ -44,10 +44,21 @@ public interface PuppyConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "notifyVeryHungry",
+		name = "Notify when very hungry",
+		description = "Notify 25 minutes after the last feed, when the game repeats its hunger warning",
+		position = 4
+	)
+	default Notification notifyVeryHungry()
+	{
+		return Notification.ON;
+	}
+
+	@ConfigItem(
 		keyName = "notifyPaused",
 		name = "Notify when growth stops",
-		description = "Notify 20 minutes after the last feed, when the puppy stops growing",
-		position = 4
+		description = "Notify 30 minutes after the last feed, when the puppy stops growing",
+		position = 5
 	)
 	default Notification notifyPaused()
 	{
@@ -58,7 +69,7 @@ public interface PuppyConfig extends Config
 		keyName = "notifyGrown",
 		name = "Notify when fully grown",
 		description = "Notify when the puppy has finished its three hours of growing",
-		position = 5
+		position = 6
 	)
 	default Notification notifyGrown()
 	{

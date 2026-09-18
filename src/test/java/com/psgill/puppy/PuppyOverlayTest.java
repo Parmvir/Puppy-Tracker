@@ -35,13 +35,18 @@ public class PuppyOverlayTest
 		return new BufferedImage(400, 400, BufferedImage.TYPE_INT_ARGB).createGraphics();
 	}
 
+	/** Five minutes grown, five minutes since a feed. */
 	private static PuppyTracker growing()
+	{
+		return at(5, 5);
+	}
+
+	/** A tracker reading the two counters the game would be holding. */
+	private static PuppyTracker at(int growthMinutes, int fedMinutes)
 	{
 		PuppyTracker tracker = new PuppyTracker();
 		tracker.setFollowing(true, "Rover");
-		tracker.fed(0);
-		tracker.tick(0);
-		tracker.tick(5 * MINUTE);
+		tracker.update(growthMinutes, fedMinutes, 5 * MINUTE);
 		return tracker;
 	}
 
@@ -59,8 +64,7 @@ public class PuppyOverlayTest
 	@Test
 	public void aGrownDogLosesTheGrowthRowsAndShrinks()
 	{
-		PuppyTracker grown = growing();
-		grown.grownUp();
+		PuppyTracker grown = at(PuppyTracker.GROWN_MINUTES, 5);
 
 		int growingHeight = overlayWith(new TestConfig()).drawCard(graphics(), growing(), 5 * MINUTE).height;
 		int grownHeight = overlayWith(new TestConfig()).drawCard(graphics(), grown, 5 * MINUTE).height;
@@ -127,25 +131,24 @@ public class PuppyOverlayTest
 
 		assertNotNull(overlay.drawCard(graphics(), growing(), 5 * MINUTE));
 
-		PuppyTracker grown = growing();
-		grown.grownUp();
-		assertNotNull(overlay.drawCard(graphics(), grown, 5 * MINUTE));
+		assertNotNull(overlay.drawCard(graphics(),
+			at(PuppyTracker.GROWN_MINUTES, 5), 5 * MINUTE));
 	}
 
 	@Test
 	public void aStoppedPuppyStillPaints()
 	{
-		PuppyTracker tracker = growing();
+		PuppyTracker tracker = at(20, PuppyTracker.FEED_MINUTES);
 
 		Dimension size = overlayWith(new TestConfig()).drawCard(graphics(), tracker, 40 * MINUTE);
 
 		assertNotNull(size);
-		assertTrue(tracker.isGrowthPaused(40 * MINUTE));
+		assertTrue(tracker.isGrowthPaused());
 		assertTrue(size.height > 0);
 	}
 
 	@Test
-	public void aPuppyThatHasNeverBeenFedStillPaints()
+	public void aPuppyWithNoReadingYetStillPaints()
 	{
 		PuppyTracker fresh = new PuppyTracker();
 		fresh.setFollowing(true, "Rover");
