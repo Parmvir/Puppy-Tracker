@@ -34,8 +34,8 @@ A compact card, top-left by default (drag it with RuneLite's overlay editor):
 The accent stripe down the left edge is green while fed, amber once hungry,
 red once growth has stopped.
 
-The **minimise button** at the top right rolls the card down to a single line
-carrying just the growth countdown, and back. Which state it is in is
+The **minimise button** at the top right rolls the card down to just the
+growth and feed countdowns, and back. Which state it is in is
 remembered between sessions. Clicks on the button are swallowed, so
 minimising does not also send your character walking there.
 
