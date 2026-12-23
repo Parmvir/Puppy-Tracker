@@ -10,15 +10,19 @@ import net.runelite.api.GameState;
 import net.runelite.api.NPC;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.Notifier;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.game.ItemManager;
 import net.runelite.client.input.MouseAdapter;
 import net.runelite.client.input.MouseManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.ui.overlay.infobox.InfoBoxManager;
+import net.runelite.client.util.AsyncBufferedImage;
 
 /**
  * Tracks a puppy growing into a dog, in the shape of the kitten tracker:
@@ -68,7 +72,19 @@ public class PuppyPlugin extends Plugin
 	private PuppyOverlay overlay;
 
 	@Inject
+	private PuppyPanelOverlay panelOverlay;
+
+	@Inject
 	private MouseManager mouseManager;
+
+	@Inject
+	private InfoBoxManager infoBoxManager;
+
+	@Inject
+	private ItemManager itemManager;
+
+	private PuppyInfoBox feedBox;
+	private PuppyInfoBox growthBox;
 
 	/**
 	 * Clicks on the minimise button.
@@ -116,7 +132,14 @@ public class PuppyPlugin extends Plugin
 		overlay.setMinimised(Boolean.parseBoolean(
 			configManager.getConfiguration(PuppyConfig.GROUP, MINIMISED_KEY)));
 
+		// All three styles stay registered; each draws only when it is chosen.
 		overlayManager.add(overlay);
+		overlayManager.add(panelOverlay);
+		AsyncBufferedImage icon = itemManager.getImage(ItemID.PUG_FAWN_PUPPY_OBJECT);
+		feedBox = new PuppyInfoBox(PuppyInfoBox.Kind.FEED, icon, this, config);
+		growthBox = new PuppyInfoBox(PuppyInfoBox.Kind.GROWTH, icon, this, config);
+		infoBoxManager.addInfoBox(feedBox);
+		infoBoxManager.addInfoBox(growthBox);
 		mouseManager.registerMouseListener(mouseAdapter);
 	}
 
@@ -125,6 +148,9 @@ public class PuppyPlugin extends Plugin
 	{
 		mouseManager.unregisterMouseListener(mouseAdapter);
 		overlayManager.remove(overlay);
+		overlayManager.remove(panelOverlay);
+		infoBoxManager.removeInfoBox(feedBox);
+		infoBoxManager.removeInfoBox(growthBox);
 	}
 
 	PuppyTracker tracker()

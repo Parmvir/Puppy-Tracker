@@ -75,7 +75,8 @@ grown-into-a-dog message, and believes both over its own arithmetic.
 
 ## Settings
 
-Hide when no puppy is following, hide once fully grown, and separate
+Style (the card above, a stock RuneLite panel, or two infoboxes), hide when no
+puppy is following, hide once fully grown, and separate
 notifications for hungry (15m), growth stopped (20m) and fully
 grown. Each notification is a full RuneLite one, so tray, sound and flash are
 all per-event.

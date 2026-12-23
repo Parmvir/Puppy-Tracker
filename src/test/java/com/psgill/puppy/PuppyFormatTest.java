@@ -27,6 +27,14 @@ public class PuppyFormatTest
 	}
 
 	@Test
+	public void compactKeepsOnlyWhatFitsAnInfobox()
+	{
+		assertEquals("45s", PuppyFormat.compact(45_000));
+		assertEquals("12m", PuppyFormat.compact(750_000));
+		assertEquals("1h05", PuppyFormat.compact(3_900_000));
+	}
+
+	@Test
 	public void negativeDurationsClampRatherThanPrintingRubbish()
 	{
 		assertEquals("0s", PuppyFormat.duration(-5_000));

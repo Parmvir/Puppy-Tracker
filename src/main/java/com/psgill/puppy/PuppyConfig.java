@@ -10,6 +10,37 @@ public interface PuppyConfig extends Config
 {
 	String GROUP = "puppytracker";
 
+	enum Style
+	{
+		CARD("Card"),
+		PANEL("RuneLite panel"),
+		INFOBOXES("Infoboxes");
+
+		private final String label;
+
+		Style(String label)
+		{
+			this.label = label;
+		}
+
+		@Override
+		public String toString()
+		{
+			return label;
+		}
+	}
+
+	@ConfigItem(
+		keyName = "style",
+		name = "Style",
+		description = "How the timers are drawn",
+		position = 0
+	)
+	default Style style()
+	{
+		return Style.CARD;
+	}
+
 	@ConfigItem(
 		keyName = "hideWhenAway",
 		name = "Hide when no puppy is following",

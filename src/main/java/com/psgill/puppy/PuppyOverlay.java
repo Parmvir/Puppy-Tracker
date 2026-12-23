@@ -96,7 +96,8 @@ class PuppyOverlay extends Overlay
 	{
 		// The plugin check is skipped when there is no plugin, which is how
 		// the paint tests drive this.
-		if (buttonBounds.isEmpty() || (plugin != null && !plugin.shouldRender()))
+		if (config.style() != PuppyConfig.Style.CARD
+			|| buttonBounds.isEmpty() || (plugin != null && !plugin.shouldRender()))
 		{
 			return false;
 		}
@@ -120,7 +121,7 @@ class PuppyOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D g)
 	{
-		if (!plugin.shouldRender())
+		if (config.style() != PuppyConfig.Style.CARD || !plugin.shouldRender())
 		{
 			return null;
 		}

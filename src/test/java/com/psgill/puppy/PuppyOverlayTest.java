@@ -124,6 +124,24 @@ public class PuppyOverlayTest
 	}
 
 	@Test
+	public void theHiddenCardDoesNotSwallowClicks()
+	{
+		PuppyConfig.Style[] style = {PuppyConfig.Style.CARD};
+		PuppyOverlay overlay = overlayWith(new TestConfig()
+		{
+			@Override
+			public Style style()
+			{
+				return style[0];
+			}
+		});
+		overlay.drawCard(graphics(), growing(), 5 * MINUTE);
+
+		style[0] = PuppyConfig.Style.PANEL;
+		assertFalse(overlay.handleClick(new Point(168 - 9 - 6, 9 + 14 - 6)));
+	}
+
+	@Test
 	public void theCollapsedCardStillShowsTheGrowthTime()
 	{
 		PuppyOverlay overlay = overlayWith(new TestConfig());
