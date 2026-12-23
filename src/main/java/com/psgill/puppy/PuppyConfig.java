@@ -14,7 +14,7 @@ public interface PuppyConfig extends Config
 	{
 		CARD("Card"),
 		PANEL("RuneLite panel"),
-		INFOBOXES("Infoboxes");
+		INFOBOX("Infobox");
 
 		private final String label;
 

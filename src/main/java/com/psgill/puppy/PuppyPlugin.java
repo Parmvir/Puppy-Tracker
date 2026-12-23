@@ -22,7 +22,6 @@ import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.ui.overlay.infobox.InfoBoxManager;
-import net.runelite.client.util.AsyncBufferedImage;
 
 /**
  * Tracks a puppy growing into a dog, in the shape of the kitten tracker:
@@ -83,8 +82,7 @@ public class PuppyPlugin extends Plugin
 	@Inject
 	private ItemManager itemManager;
 
-	private PuppyInfoBox feedBox;
-	private PuppyInfoBox growthBox;
+	private PuppyInfoBox infoBox;
 
 	/**
 	 * Clicks on the minimise button.
@@ -135,11 +133,8 @@ public class PuppyPlugin extends Plugin
 		// All three styles stay registered; each draws only when it is chosen.
 		overlayManager.add(overlay);
 		overlayManager.add(panelOverlay);
-		AsyncBufferedImage icon = itemManager.getImage(ItemID.PUG_FAWN_PUPPY_OBJECT);
-		feedBox = new PuppyInfoBox(PuppyInfoBox.Kind.FEED, icon, this, config);
-		growthBox = new PuppyInfoBox(PuppyInfoBox.Kind.GROWTH, icon, this, config);
-		infoBoxManager.addInfoBox(feedBox);
-		infoBoxManager.addInfoBox(growthBox);
+		infoBox = new PuppyInfoBox(itemManager.getImage(ItemID.PUG_FAWN_PUPPY_OBJECT), this, config);
+		infoBoxManager.addInfoBox(infoBox);
 		mouseManager.registerMouseListener(mouseAdapter);
 	}
 
@@ -149,8 +144,7 @@ public class PuppyPlugin extends Plugin
 		mouseManager.unregisterMouseListener(mouseAdapter);
 		overlayManager.remove(overlay);
 		overlayManager.remove(panelOverlay);
-		infoBoxManager.removeInfoBox(feedBox);
-		infoBoxManager.removeInfoBox(growthBox);
+		infoBoxManager.removeInfoBox(infoBox);
 	}
 
 	PuppyTracker tracker()

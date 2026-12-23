@@ -4,52 +4,35 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 import net.runelite.client.ui.overlay.infobox.InfoBox;
 
-/** One countdown as an infobox, like RuneLite's Timers plugin. */
+/** The feed countdown as an infobox, with the growth time in its tooltip. */
 class PuppyInfoBox extends InfoBox
 {
-	enum Kind
-	{
-		FEED,
-		GROWTH
-	}
-
-	private final Kind kind;
 	private final PuppyPlugin plugin;
 	private final PuppyConfig config;
 
-	PuppyInfoBox(Kind kind, BufferedImage image, PuppyPlugin plugin, PuppyConfig config)
+	PuppyInfoBox(BufferedImage image, PuppyPlugin plugin, PuppyConfig config)
 	{
 		super(image, plugin);
-		this.kind = kind;
 		this.plugin = plugin;
 		this.config = config;
 	}
 
 	@Override
-	public String getName()
-	{
-		// RuneLite saves each box's position by name, so they need their own.
-		return super.getName() + "_" + kind;
-	}
-
-	@Override
 	public boolean render()
 	{
-		return config.style() == PuppyConfig.Style.INFOBOXES
-			&& plugin.shouldRender()
-			&& !(kind == Kind.FEED && plugin.tracker().isFullyGrown());
+		return config.style() == PuppyConfig.Style.INFOBOX && plugin.shouldRender();
 	}
 
 	@Override
 	public String getText()
 	{
-		return text(kind, plugin.tracker(), System.currentTimeMillis());
+		return text(plugin.tracker(), System.currentTimeMillis());
 	}
 
 	@Override
 	public Color getTextColor()
 	{
-		return colour(kind, plugin.tracker());
+		return colour(plugin.tracker());
 	}
 
 	@Override
@@ -66,7 +49,7 @@ class PuppyInfoBox extends InfoBox
 			+ "</br>Feed in: " + PuppyPanelOverlay.feedText(tracker, now);
 	}
 
-	static String text(Kind kind, PuppyTracker tracker, long now)
+	static String text(PuppyTracker tracker, long now)
 	{
 		if (tracker.isFullyGrown())
 		{
@@ -74,24 +57,14 @@ class PuppyInfoBox extends InfoBox
 		}
 		if (tracker.isGrowthPaused())
 		{
-			return kind == Kind.FEED ? "Feed!" : "Paused";
-		}
-		if (kind == Kind.GROWTH)
-		{
-			return tracker.hasReading() ? PuppyFormat.compact(tracker.untilGrownMillis(now)) : "-";
+			return "Feed!";
 		}
 		Long untilPause = tracker.untilPauseMillis(now);
 		return untilPause == null ? "-" : PuppyFormat.compact(untilPause);
 	}
 
-	static Color colour(Kind kind, PuppyTracker tracker)
+	static Color colour(PuppyTracker tracker)
 	{
-		if (tracker.isFullyGrown())
-		{
-			return Color.GREEN;
-		}
-		return kind == Kind.FEED
-			? PuppyPanelOverlay.feedColour(tracker)
-			: PuppyPanelOverlay.growthColour(tracker);
+		return tracker.isFullyGrown() ? Color.GREEN : PuppyPanelOverlay.feedColour(tracker);
 	}
 }

@@ -41,17 +41,11 @@ final class PuppyFormat
 		return seconds + "s";
 	}
 
-	/** Short enough for an infobox: {@code 45s}, {@code 12m}, {@code 1h05}. */
+	/** Short enough for an infobox: {@code 45s}, {@code 12m}. */
 	static String compact(long millis)
 	{
 		long totalSeconds = Math.max(0, millis / 1000);
-		if (totalSeconds < 60)
-		{
-			return totalSeconds + "s";
-		}
-
-		long minutes = totalSeconds / 60;
-		return minutes < 60 ? minutes + "m" : String.format("%dh%02d", minutes / 60, minutes % 60);
+		return totalSeconds < 60 ? totalSeconds + "s" : totalSeconds / 60 + "m";
 	}
 
 	/**
