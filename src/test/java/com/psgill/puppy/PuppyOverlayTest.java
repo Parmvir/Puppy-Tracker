@@ -4,6 +4,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -156,34 +157,17 @@ public class PuppyOverlayTest
 	@Test
 	public void theCollapsedCardShowsTheFeedTime()
 	{
-		BufferedImage justFed = collapsed(at(60, 0));
-		BufferedImage fedEarlier = collapsed(at(60, 10));
-
-		assertTrue("the feed row changes with the fed counter", differ(justFed, fedEarlier));
+		assertFalse("the feed row changes with the fed counter",
+			Arrays.equals(collapsed(at(60, 0)), collapsed(at(60, 10))));
 	}
 
-	private static BufferedImage collapsed(PuppyTracker tracker)
+	private static int[] collapsed(PuppyTracker tracker)
 	{
 		PuppyOverlay overlay = overlayWith(new TestConfig());
 		overlay.setMinimised(true);
 		BufferedImage image = new BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB);
 		overlay.drawCard(image.createGraphics(), tracker, 5 * MINUTE);
-		return image;
-	}
-
-	private static boolean differ(BufferedImage a, BufferedImage b)
-	{
-		for (int y = 0; y < a.getHeight(); y++)
-		{
-			for (int x = 0; x < a.getWidth(); x++)
-			{
-				if (a.getRGB(x, y) != b.getRGB(x, y))
-				{
-					return true;
-				}
-			}
-		}
-		return false;
+		return image.getRGB(0, 0, 200, 100, null, 0, 200);
 	}
 
 	@Test

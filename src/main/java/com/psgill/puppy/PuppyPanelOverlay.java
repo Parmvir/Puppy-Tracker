@@ -4,8 +4,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import javax.inject.Inject;
-import net.runelite.api.MenuAction;
-import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.components.LineComponent;
@@ -27,7 +25,6 @@ class PuppyPanelOverlay extends OverlayPanel
 		this.plugin = plugin;
 		this.config = config;
 		setPosition(OverlayPosition.TOP_LEFT);
-		addMenuEntry(MenuAction.RUNELITE_OVERLAY_CONFIG, OverlayManager.OPTION_CONFIGURE, "Puppy Tracker");
 	}
 
 	@Override
@@ -44,18 +41,13 @@ class PuppyPanelOverlay extends OverlayPanel
 
 	static void populate(PanelComponent panel, PuppyTracker tracker, long now)
 	{
-		boolean grown = tracker.isFullyGrown();
-
 		panel.getChildren().add(TitleComponent.builder()
-			.text(grown ? tracker.petName() + " (grown)" : tracker.petName())
-			.color(grown ? Color.GREEN : ORANGE)
+			.text(tracker.petName())
+			.color(ORANGE)
 			.build());
-
-		if (!grown)
-		{
-			line(panel, "Grows in:", growthText(tracker, now), growthColour(tracker));
-			line(panel, "Feed in:", feedText(tracker, now), feedColour(tracker));
-		}
+		line(panel, "Grows in:", growthText(tracker, now),
+			tracker.isGrowthPaused() ? Color.RED : Color.WHITE);
+		line(panel, "Feed in:", feedText(tracker, now), feedColour(tracker));
 	}
 
 	private static void line(PanelComponent panel, String label, String value, Color valueColour)
@@ -84,11 +76,6 @@ class PuppyPanelOverlay extends OverlayPanel
 		}
 		Long untilPause = tracker.untilPauseMillis(now);
 		return untilPause == null ? "-" : PuppyFormat.duration(untilPause);
-	}
-
-	static Color growthColour(PuppyTracker tracker)
-	{
-		return tracker.isGrowthPaused() ? Color.RED : Color.WHITE;
 	}
 
 	static Color feedColour(PuppyTracker tracker)

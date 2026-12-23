@@ -33,11 +33,4 @@ public class PuppyStylesTest
 		check(at(150, 27), "30m 00s", "3m 00s", "3m", new Color(255, 152, 31));
 		check(at(150, 34), "Paused", "Now!", "Feed!", Color.RED);
 	}
-
-	@Test
-	public void aGrownDogSaysSo()
-	{
-		assertEquals("Grown", PuppyInfoBox.text(at(180, 5), 0));
-		assertEquals(Color.GREEN, PuppyInfoBox.colour(at(180, 5)));
-	}
 }

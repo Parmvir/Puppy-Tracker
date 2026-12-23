@@ -32,17 +32,13 @@ class PuppyInfoBox extends InfoBox
 	@Override
 	public Color getTextColor()
 	{
-		return colour(plugin.tracker());
+		return PuppyPanelOverlay.feedColour(plugin.tracker());
 	}
 
 	@Override
 	public String getTooltip()
 	{
 		PuppyTracker tracker = plugin.tracker();
-		if (tracker.isFullyGrown())
-		{
-			return tracker.petName() + " (grown)";
-		}
 		long now = System.currentTimeMillis();
 		return tracker.petName()
 			+ "</br>Grows in: " + PuppyPanelOverlay.growthText(tracker, now)
@@ -51,20 +47,11 @@ class PuppyInfoBox extends InfoBox
 
 	static String text(PuppyTracker tracker, long now)
 	{
-		if (tracker.isFullyGrown())
-		{
-			return "Grown";
-		}
 		if (tracker.isGrowthPaused())
 		{
 			return "Feed!";
 		}
 		Long untilPause = tracker.untilPauseMillis(now);
 		return untilPause == null ? "-" : PuppyFormat.compact(untilPause);
-	}
-
-	static Color colour(PuppyTracker tracker)
-	{
-		return tracker.isFullyGrown() ? Color.GREEN : PuppyPanelOverlay.feedColour(tracker);
 	}
 }

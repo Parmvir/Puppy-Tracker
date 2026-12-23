@@ -241,13 +241,9 @@ class PuppyOverlay extends Overlay
 		}
 
 		int valueRight = right - BUTTON - 5;
-		row(g, "Grow",
-			tracker.hasReading() ? PuppyFormat.duration(tracker.untilGrownMillis(now)) : "-",
+		row(g, "Grow", PuppyPanelOverlay.growthText(tracker, now),
 			paused ? STOPPED : VALUE, left, valueRight, y);
-
-		Long untilPause = tracker.untilPauseMillis(now);
-		row(g, "Feed",
-			paused ? "now" : untilPause == null ? "-" : PuppyFormat.duration(untilPause),
+		row(g, "Feed", PuppyPanelOverlay.feedText(tracker, now),
 			paused ? STOPPED : tracker.isHungry() ? WARN : VALUE, left, valueRight, y + ROW_H);
 
 		return new Dimension(MINIMISED_WIDTH, height);
