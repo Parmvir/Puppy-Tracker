@@ -1,0 +1,36 @@
+package com.psgill.puppy;
+
+import java.awt.Color;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+
+/** What the panel and infobox styles say in each state. */
+public class PuppyStylesTest
+{
+	private static PuppyTracker at(int growthMinutes, int fedMinutes)
+	{
+		PuppyTracker tracker = new PuppyTracker();
+		tracker.update(growthMinutes, fedMinutes, 0);
+		return tracker;
+	}
+
+	private static void check(PuppyTracker tracker, String growth, String feed,
+		String infoBox, Color feedColour)
+	{
+		assertEquals(growth, PuppyPanelOverlay.growthText(tracker, 0));
+		assertEquals(feed, PuppyPanelOverlay.feedText(tracker, 0));
+		assertEquals(infoBox, PuppyInfoBox.text(tracker, 0));
+		assertEquals(feedColour, PuppyPanelOverlay.feedColour(tracker));
+	}
+
+	@Test
+	public void eachStateReadsTheSameInBothStyles()
+	{
+		check(new PuppyTracker(), "-", "-", "-", Color.WHITE);
+		check(at(45, 3), "2h 15m", "27m 00s", "27m", Color.WHITE);
+		check(at(112, 17), "1h 08m", "13m 00s", "13m", Color.YELLOW);
+		check(at(150, 27), "30m 00s", "3m 00s", "3m", new Color(255, 152, 31));
+		check(at(150, 34), "Paused", "Now!", "Feed!", Color.RED);
+	}
+}

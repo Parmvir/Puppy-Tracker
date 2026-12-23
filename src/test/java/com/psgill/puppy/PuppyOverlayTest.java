@@ -4,6 +4,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -102,7 +103,7 @@ public class PuppyOverlayTest
 
 		// Repainting collapsed moves the button, so find it again.
 		overlay.drawCard(graphics(), growing(), 5 * MINUTE);
-		assertTrue(overlay.handleClick(new Point(112 - 9 - 6, 9 + 14 - 7)));
+		assertTrue(overlay.handleClick(new Point(126 - 9 - 6, 9 + 14 - 7)));
 		assertFalse(overlay.isMinimised());
 	}
 
@@ -124,6 +125,24 @@ public class PuppyOverlayTest
 	}
 
 	@Test
+	public void theHiddenCardDoesNotSwallowClicks()
+	{
+		PuppyConfig.Style[] style = {PuppyConfig.Style.CARD};
+		PuppyOverlay overlay = overlayWith(new TestConfig()
+		{
+			@Override
+			public Style style()
+			{
+				return style[0];
+			}
+		});
+		overlay.drawCard(graphics(), growing(), 5 * MINUTE);
+
+		style[0] = PuppyConfig.Style.PANEL;
+		assertFalse(overlay.handleClick(new Point(168 - 9 - 6, 9 + 14 - 6)));
+	}
+
+	@Test
 	public void theCollapsedCardStillShowsTheGrowthTime()
 	{
 		PuppyOverlay overlay = overlayWith(new TestConfig());
@@ -133,6 +152,22 @@ public class PuppyOverlayTest
 
 		assertNotNull(overlay.drawCard(graphics(),
 			at(PuppyTracker.GROWN_MINUTES, 5), 5 * MINUTE));
+	}
+
+	@Test
+	public void theCollapsedCardShowsTheFeedTime()
+	{
+		assertFalse("the feed row changes with the fed counter",
+			Arrays.equals(collapsed(at(60, 0)), collapsed(at(60, 10))));
+	}
+
+	private static int[] collapsed(PuppyTracker tracker)
+	{
+		PuppyOverlay overlay = overlayWith(new TestConfig());
+		overlay.setMinimised(true);
+		BufferedImage image = new BufferedImage(200, 100, BufferedImage.TYPE_INT_ARGB);
+		overlay.drawCard(image.createGraphics(), tracker, 5 * MINUTE);
+		return image.getRGB(0, 0, 200, 100, null, 0, 200);
 	}
 
 	@Test

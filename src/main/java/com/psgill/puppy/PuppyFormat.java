@@ -41,6 +41,13 @@ final class PuppyFormat
 		return seconds + "s";
 	}
 
+	/** Short enough for an infobox: {@code 45s}, {@code 12m}. */
+	static String compact(long millis)
+	{
+		long totalSeconds = Math.max(0, millis / 1000);
+		return totalSeconds < 60 ? totalSeconds + "s" : totalSeconds / 60 + "m";
+	}
+
 	/**
 	 * A timer's remaining time as the overlay wants to read it: a plain
 	 * countdown while there is time left, and how late you are once there is

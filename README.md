@@ -34,8 +34,8 @@ A compact card, top-left by default (drag it with RuneLite's overlay editor):
 The accent stripe down the left edge is green while fed, amber once hungry,
 red once growth has stopped.
 
-The **minimise button** at the top right rolls the card down to a single line
-carrying just the growth countdown, and back. Which state it is in is
+The **minimise button** at the top right rolls the card down to just the
+growth and feed countdowns, and back. Which state it is in is
 remembered between sessions. Clicks on the button are swallowed, so
 minimising does not also send your character walking there.
 
@@ -75,7 +75,8 @@ grown-into-a-dog message, and believes both over its own arithmetic.
 
 ## Settings
 
-Hide when no puppy is following, hide once fully grown, and separate
+Style (the card above, a stock RuneLite panel, or an infobox), hide when no
+puppy is following, hide once fully grown, and separate
 notifications for hungry (15m), growth stopped (20m) and fully
 grown. Each notification is a full RuneLite one, so tray, sound and flash are
 all per-event.

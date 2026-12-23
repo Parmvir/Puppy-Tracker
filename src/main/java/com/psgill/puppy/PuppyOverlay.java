@@ -25,7 +25,7 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 class PuppyOverlay extends Overlay
 {
 	private static final int WIDTH = 168;
-	private static final int MINIMISED_WIDTH = 112;
+	private static final int MINIMISED_WIDTH = 126;
 	private static final int BUTTON = 13;
 	private static final int PAD = 9;
 	private static final int TITLE_H = 14;
@@ -96,7 +96,8 @@ class PuppyOverlay extends Overlay
 	{
 		// The plugin check is skipped when there is no plugin, which is how
 		// the paint tests drive this.
-		if (buttonBounds.isEmpty() || (plugin != null && !plugin.shouldRender()))
+		if (config.style() != PuppyConfig.Style.CARD
+			|| buttonBounds.isEmpty() || (plugin != null && !plugin.shouldRender()))
 		{
 			return false;
 		}
@@ -120,7 +121,7 @@ class PuppyOverlay extends Overlay
 	@Override
 	public Dimension render(Graphics2D g)
 	{
-		if (!plugin.shouldRender())
+		if (config.style() != PuppyConfig.Style.CARD || !plugin.shouldRender())
 		{
 			return null;
 		}
@@ -209,13 +210,13 @@ class PuppyOverlay extends Overlay
 	}
 
 	/**
-	 * The collapsed card: one row carrying the only number worth glancing
-	 * at, plus the button to bring the rest back.
+	 * The collapsed card: the two countdowns without the title or the bar,
+	 * plus the button to bring the rest back.
 	 */
 	private Dimension drawMinimised(Graphics2D g, PuppyTracker tracker, long now,
 		boolean grown, boolean paused)
 	{
-		int height = PAD + TITLE_H + PAD - 4;
+		int height = PAD + TITLE_H + (grown ? 0 : ROW_H) + PAD - 4;
 		int left = PAD;
 		int right = MINIMISED_WIDTH - PAD;
 		int y = PAD + TITLE_H - 5;
@@ -229,11 +230,21 @@ class PuppyOverlay extends Overlay
 		g.setColor(BACKGROUND);
 		g.fillRect(STRIPE_W, 0, CORNER, height);
 
-		g.setFont(VALUE_FONT);
-		g.setColor(grown ? OK : paused ? STOPPED : VALUE);
-		g.drawString(grown ? "Grown" : PuppyFormat.duration(tracker.untilGrownMillis(now)), left, y);
-
 		drawButton(g, right, y, "+");
+
+		if (grown)
+		{
+			g.setFont(VALUE_FONT);
+			g.setColor(OK);
+			g.drawString("Grown", left, y);
+			return new Dimension(MINIMISED_WIDTH, height);
+		}
+
+		int valueRight = right - BUTTON - 5;
+		row(g, "Grow", PuppyPanelOverlay.growthText(tracker, now),
+			paused ? STOPPED : VALUE, left, valueRight, y);
+		row(g, "Feed", PuppyPanelOverlay.feedText(tracker, now),
+			paused ? STOPPED : tracker.isHungry() ? WARN : VALUE, left, valueRight, y + ROW_H);
 
 		return new Dimension(MINIMISED_WIDTH, height);
 	}
